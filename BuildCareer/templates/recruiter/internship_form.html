@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Internship' if internship else 'Create Internship' }} — BuildCareer{% endblock %}
+
+{% block content %}
+<div class="container dashboard-shell">
+  {% include "partials/recruiter_sidebar.html" %}
+
+  <div>
+    <div class="section-header" style="margin-bottom:1.25rem;">
+      <div>
+        <h1 style="font-size:1.5rem;">{{ 'Edit Internship Posting' if internship else 'Create Internship Posting' }}</h1>
+        <p class="section-subtitle">Define duration, work mode, eligibility, and required skills.</p>
+      </div>
+      <a href="{{ url_for('recruiter.manage_internships') }}" class="btn btn-secondary btn-sm">Back to Internships</a>
+    </div>
+
+    <div class="card">
+      <form
+        action="{{ url_for('recruiter.edit_internship', internship_id=internship.id) if internship else url_for('recruiter.create_internship') }}"
+        method="post"
+        data-loading-submit
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="title" class="form-label">Internship Title *</label>
+            <input type="text" id="title" name="title" class="form-control" required value="{{ form_data.get('title', internship.title if internship else '') }}">
+          </div>
+          <div class="form-group">
+            <label for="category" class="form-label">Category *</label>
+            {% set current_cat = form_data.get('category', internship.category if internship else 'Web Development') %}
+            <select id="category" name="category" class="form-select">
+              {% for cat in categories %}
+                <option value="{{ cat }}" {% if current_cat == cat %}selected{% endif %}>{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="location" class="form-label">Location *</label>
+            <input type="text" id="location" name="location" class="form-control" required placeholder="e.g., Remote or Pune" value="{{ form_data.get('location', internship.location if internship else '') }}">
+          </div>
+          <div class="form-group">
+            <label for="work_mode" class="form-label">Work Mode *</label>
+            {% set current_mode = form_data.get('work_mode', internship.work_mode if internship else 'Onsite') %}
+            <select id="work_mode" name="work_mode" class="form-select">
+              {% for wm in ['Remote', 'Onsite', 'Hybrid'] %}
+                <option value="{{ wm }}" {% if current_mode == wm %}selected{% endif %}>{{ wm }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="duration" class="form-label">Duration *</label>
+            <input type="text" id="duration" name="duration" class="form-control" required placeholder="e.g., 3 Months, 6 Months" value="{{ form_data.get('duration', internship.duration if internship else '') }}">
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="stipend" class="form-label">Stipend (Optional)</label>
+            <input type="text" id="stipend" name="stipend" class="form-control" placeholder="e.g., 15,000 / month" value="{{ form_data.get('stipend', internship.stipend if internship and internship.stipend else '') }}">
+          </div>
+          <div class="form-group">
+            <label for="deadline" class="form-label">Application Deadline</label>
+            <input type="date" id="deadline" name="deadline" class="form-control" value="{{ form_data.get('deadline', internship.deadline.strftime('%Y-%m-%d') if internship and internship.deadline else '') }}">
+          </div>
+          <div class="form-group">
+            <label for="status" class="form-label">Posting Status</label>
+            {% set current_status = form_data.get('status', internship.status if internship else 'active') %}
+            <select id="status" name="status" class="form-select">
+              <option value="active" {% if current_status == 'active' %}selected{% endif %}>Active</option>
+              <option value="closed" {% if current_status == 'closed' %}selected{% endif %}>Closed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="skills" class="form-label">Required Skills *</label>
+          <input type="text" id="skills" name="skills" class="form-control" required placeholder="HTML5, CSS3, JavaScript, Python" value="{{ form_data.get('skills', internship.skills if internship else '') }}">
+        </div>
+
+        <div class="form-group">
+          <label for="description" class="form-label">Description *</label>
+          <textarea id="description" name="description" class="form-textarea" required>{{ form_data.get('description', internship.description if internship else '') }}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="responsibilities" class="form-label">Responsibilities *</label>
+          <textarea id="responsibilities" name="responsibilities" class="form-textarea" required>{{ form_data.get('responsibilities', internship.responsibilities if internship else '') }}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="eligibility" class="form-label">Eligibility *</label>
+          <textarea id="eligibility" name="eligibility" class="form-textarea" required>{{ form_data.get('eligibility', internship.eligibility if internship else '') }}</textarea>
+        </div>
+
+        <div style="display:flex; gap:0.75rem;">
+          <button type="submit" class="btn btn-primary" data-loading-text="Saving...">{{ 'Update Internship' if internship else 'Publish Internship' }}</button>
+          <a href="{{ url_for('recruiter.manage_internships') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} — {{ job.company.company_name }} | BuildCareer{% endblock %}
+
+{% block content %}
+<section class="section-tight">
+  <div class="container">
+    <div style="margin-bottom:1rem;">
+      <a href="{{ url_for('main.jobs') }}" style="font-size:0.875rem;">&larr; Back to Job Listings</a>
+    </div>
+
+    <div class="detail-layout">
+      <div class="card">
+        <div class="detail-block">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap;">
+            <div>
+              <h1 style="font-size:1.75rem; margin-bottom:0.3rem;">{{ job.title }}</h1>
+              <div style="font-size:1rem; font-weight:500; color:var(--text-secondary);">{{ job.company.company_name }}</div>
+            </div>
+            <span class="status-label status-{{ job.status }}">{{ job.status|capitalize }}</span>
+          </div>
+
+          <div class="meta-line" style="margin-top:0.85rem;">
+            <span>{{ job.location }}</span>
+            <span class="meta-sep">·</span>
+            <span>{{ job.employment_type }}</span>
+            <span class="meta-sep">·</span>
+            <span>{{ job.experience }}</span>
+            <span class="meta-sep">·</span>
+            <span>{{ job.category }}</span>
+            {% if job.salary %}
+              <span class="meta-sep">·</span>
+              <span>{{ job.salary }}</span>
+            {% endif %}
+            {% if job.is_demo %}
+              <span class="meta-sep">·</span>
+              <span>Demo Listing</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="detail-block">
+          <h2 style="font-size:1.15rem; margin-bottom:0.5rem;">Job Description</h2>
+          <div class="prose-lines">{{ job.description }}</div>
+        </div>
+
+        <div class="detail-block">
+          <h2 style="font-size:1.15rem; margin-bottom:0.5rem;">Key Responsibilities</h2>
+          <div class="prose-lines">{{ job.responsibilities }}</div>
+        </div>
+
+        <div class="detail-block">
+          <h2 style="font-size:1.15rem; margin-bottom:0.5rem;">Required Qualifications</h2>
+          <div class="prose-lines">{{ job.qualifications }}</div>
+        </div>
+
+        <div class="detail-block">
+          <h2 style="font-size:1.15rem; margin-bottom:0.5rem;">Required Skills</h2>
+          <p style="margin:0; color:var(--text-secondary);">{{ job.skills }}</p>
+        </div>
+
+        <div>
+          <h2 style="font-size:1.15rem; margin-bottom:0.5rem;">About {{ job.company.company_name }}</h2>
+          <p style="margin-bottom:0.5rem;">{{ job.company.description or "Company overview not provided." }}</p>
+          <div class="meta-line">
+            {% if job.company.location %}<span>{{ job.company.location }}</span>{% endif %}
+            {% if job.company.website %}
+              <span class="meta-sep">·</span>
+              <a href="{{ job.company.website }}" target="_blank" rel="noopener noreferrer">Company Website</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <aside class="card">
+        <h2 style="font-size:1.15rem; margin-bottom:0.75rem;">Application Summary</h2>
+        <ul class="clean-list" style="margin-bottom:1.25rem;">
+          <li><strong>Posted:</strong> <span class="tabular-nums">{{ job.created_at.strftime('%d %b %Y') }}</span></li>
+          <li><strong>Deadline:</strong> <span class="tabular-nums">{% if job.deadline %}{{ job.deadline.strftime('%d %b %Y') }}{% else %}Until filled{% endif %}</span></li>
+          <li><strong>Experience:</strong> {{ job.experience }}</li>
+          <li><strong>Employment Type:</strong> {{ job.employment_type }}</li>
+          <li><strong>Compensation:</strong> {{ job.salary or 'Not disclosed' }}</li>
+        </ul>
+
+        {% if current_user.is_authenticated and current_user.role == 'student' %}
+          {% if existing_application %}
+            <div class="alert alert-info" style="margin-bottom:1rem;">
+              <span>You applied on {{ existing_application.applied_at.strftime('%d %b %Y') }}. Current status: <strong>{{ existing_application.application_status }}</strong>.</span>
+            </div>
+            <a href="{{ url_for('student.application_detail', app_id=existing_application.id) }}" class="btn btn-secondary" style="width:100%;">
+              View Application
+            </a>
+          {% elif not job.is_accepting_applications %}
+            <div class="alert alert-warning" style="margin-bottom:0;">
+              <span>This job posting is closed or past its deadline and is no longer accepting applications.</span>
+            </div>
+          {% else %}
+            <form action="{{ url_for('student.apply_job', job_id=job.id) }}" method="post" enctype="multipart/form-data" data-loading-submit>
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+              <div class="form-group">
+                <label class="form-label">Resume (PDF)</label>
+                {% if current_user.student_profile and current_user.student_profile.resume_path %}
+                  <div style="margin-bottom:0.5rem;">
+                    <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.875rem;">
+                      <input type="radio" name="resume_choice" value="existing" checked>
+                      <span>Use my saved profile resume</span>
+                    </label>
+                    <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.875rem; margin-top:0.3rem;">
+                      <input type="radio" name="resume_choice" value="upload">
+                      <span>Upload a different PDF resume</span>
+                    </label>
+                  </div>
+                {% else %}
+                  <input type="hidden" name="resume_choice" value="upload">
+                  <p class="form-hint" style="margin-bottom:0.5rem;">No saved resume found on your profile. Please attach a PDF resume below.</p>
+                {% endif %}
+                <input
+                  type="file"
+                  name="resume"
+                  accept=".pdf,application/pdf"
+                  class="form-control"
+                  data-pdf-only
+                  data-feedback-id="job-resume-feedback"
+                >
+                <span id="job-resume-feedback" class="form-hint">PDF only, max 5 MB.</span>
+              </div>
+
+              <div class="form-group">
+                <label for="cover_letter" class="form-label">Cover Letter / Note (Optional)</label>
+                <textarea id="cover_letter" name="cover_letter" class="form-textarea" placeholder="Briefly explain why you are a good fit for this role."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width:100%;" data-loading-text="Submitting Application...">
+                Apply Now
+              </button>
+            </form>
+          {% endif %}
+        {% elif current_user.is_authenticated %}
+          <div class="alert alert-info" style="margin-bottom:0;">
+            <span>Only student accounts can submit job applications.</span>
+          </div>
+        {% else %}
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1rem;">
+            Sign in with a student account to apply for this position.
+          </p>
+          <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-primary" style="width:100%; margin-bottom:0.6rem;">Sign In to Apply</a>
+          <a href="{{ url_for('auth.register_student') }}" class="btn btn-secondary" style="width:100%;">Create Student Account</a>
+        {% endif %}
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

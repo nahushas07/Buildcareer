@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% block title %}BuildCareer — Build Your Career. Find Your Opportunity.{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <h1 class="hero-title">Build Your Career. Find Your Opportunity.</h1>
+    <p class="hero-subtitle">
+      Discover jobs and internships, connect with recruiters, and take the next step in your professional journey.
+    </p>
+
+    <form action="{{ url_for('main.hero_search') }}" method="get" class="search-bar" role="search">
+      <input
+        type="text"
+        name="q"
+        class="form-control"
+        placeholder="Job title, skills, or company (e.g., Python, Flask)"
+        aria-label="Job title or keywords"
+      >
+      <input
+        type="text"
+        name="location"
+        class="form-control"
+        placeholder="Location (e.g., Bengaluru, Remote)"
+        aria-label="Location"
+      >
+      <select name="type" class="form-select" aria-label="Opportunity type">
+        <option value="jobs">Jobs</option>
+        <option value="internships">Internships</option>
+      </select>
+      <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+
+    <div class="hero-quick-actions">
+      <a href="{{ url_for('main.jobs') }}" class="btn btn-primary">Browse Jobs</a>
+      <a href="{{ url_for('main.internships') }}" class="btn btn-secondary">Explore Internships</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Latest Job Opportunities</h2>
+        <p class="section-subtitle">Current active full-time and entry-level openings from registered recruiters.</p>
+      </div>
+      <a href="{{ url_for('main.jobs') }}" class="btn btn-secondary btn-sm">View All Jobs</a>
+    </div>
+
+    {% if latest_jobs %}
+      <div class="grid-3">
+        {% for job in latest_jobs %}
+          <article class="listing-card">
+            <div>
+              <h3 class="listing-title">
+                <a href="{{ url_for('main.job_detail', job_id=job.id) }}">{{ job.title }}</a>
+              </h3>
+              <div class="listing-company">{{ job.company.company_name }}</div>
+              <div class="meta-line">
+                <span>{{ job.location }}</span>
+                <span class="meta-sep">·</span>
+                <span>{{ job.employment_type }}</span>
+                {% if job.salary %}
+                  <span class="meta-sep">·</span>
+                  <span>{{ job.salary }}</span>
+                {% endif %}
+                {% if job.is_demo %}
+                  <span class="meta-sep">·</span>
+                  <span>Demo Listing</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="listing-footer">
+              <span class="meta-line tabular-nums">Posted {{ job.created_at.strftime('%d %b %Y') }}</span>
+              <a href="{{ url_for('main.job_detail', job_id=job.id) }}" class="btn btn-secondary btn-sm">View Details</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No active job listings yet</h3>
+        <p>Recruiters can register and publish new job openings, or run the demo seeder for sample data.</p>
+        <a href="{{ url_for('auth.register_recruiter') }}" class="btn btn-primary btn-sm">Post a Job</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section-surface">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Latest Internship Opportunities</h2>
+        <p class="section-subtitle">Structured internships designed for students and recent graduates.</p>
+      </div>
+      <a href="{{ url_for('main.internships') }}" class="btn btn-secondary btn-sm">View All Internships</a>
+    </div>
+
+    {% if latest_internships %}
+      <div class="grid-3">
+        {% for internship in latest_internships %}
+          <article class="listing-card">
+            <div>
+              <h3 class="listing-title">
+                <a href="{{ url_for('main.internship_detail', internship_id=internship.id) }}">{{ internship.title }}</a>
+              </h3>
+              <div class="listing-company">{{ internship.company.company_name }}</div>
+              <div class="meta-line">
+                <span>{{ internship.work_mode }}</span>
+                <span class="meta-sep">·</span>
+                <span>{{ internship.duration }}</span>
+                {% if internship.stipend %}
+                  <span class="meta-sep">·</span>
+                  <span>{{ internship.stipend }}</span>
+                {% endif %}
+                {% if internship.is_demo %}
+                  <span class="meta-sep">·</span>
+                  <span>Demo Listing</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="listing-footer">
+              <span class="meta-line tabular-nums">{{ internship.location }}</span>
+              <a href="{{ url_for('main.internship_detail', internship_id=internship.id) }}" class="btn btn-secondary btn-sm">View Details</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No active internships yet</h3>
+        <p>Check back soon or register as a recruiter to publish internship programs.</p>
+        <a href="{{ url_for('auth.register_recruiter') }}" class="btn btn-primary btn-sm">Post an Internship</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Browse by Category</h2>
+        <p class="section-subtitle">Filter active job and internship openings by technical discipline.</p>
+      </div>
+    </div>
+    <div class="category-grid">
+      {% for cat in category_summary %}
+        <a href="{{ url_for('main.jobs', category=cat.name) }}" class="category-link">
+          <div class="category-name">{{ cat.name }}</div>
+          <div class="meta-line tabular-nums">
+            <span>{{ cat.jobs }} Jobs</span>
+            <span class="meta-sep">·</span>
+            <span>{{ cat.internships }} Internships</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-surface">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">How BuildCareer Works</h2>
+        <p class="section-subtitle">A transparent, structured workflow from profile creation to candidate selection.</p>
+      </div>
+    </div>
+    <div class="step-list">
+      <div class="card">
+        <div class="step-number">01</div>
+        <h3 style="font-size:1.05rem;">Create Your Account</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin:0;">
+          Register as a student to build your academic profile or as a recruiter to set up your company profile.
+        </p>
+      </div>
+      <div class="card">
+        <div class="step-number">02</div>
+        <h3 style="font-size:1.05rem;">Upload Resume or Post Roles</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin:0;">
+          Students upload verified PDF resumes; recruiters publish detailed job and internship requirements.
+        </p>
+      </div>
+      <div class="card">
+        <div class="step-number">03</div>
+        <h3 style="font-size:1.05rem;">Apply and Review</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin:0;">
+          Students submit single-click applications with cover letters while recruiters review candidate profiles securely.
+        </p>
+      </div>
+      <div class="card">
+        <div class="step-number">04</div>
+        <h3 style="font-size:1.05rem;">Track Hiring Decisions</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin:0;">
+          Follow real-time application updates from Pending and Under Review through Shortlisted and Selected.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid-2">
+      <div class="card">
+        <h2 style="font-size:1.25rem; margin-bottom:0.5rem;">Benefits for Students</h2>
+        <p style="font-size:0.9rem; color:var(--text-muted);">Built to help college students and early-career applicants stay organized.</p>
+        <ul class="clean-list">
+          <li>Maintain a structured academic profile with college, branch, and technical skills.</li>
+          <li>Store and update a PDF resume once and reuse it across multiple applications.</li>
+          <li>Search and filter jobs and internships by location, category, and work mode.</li>
+          <li>Track every application status transparently and withdraw pending entries if needed.</li>
+        </ul>
+        <div style="margin-top:1.25rem;">
+          <a href="{{ url_for('auth.register_student') }}" class="btn btn-primary btn-sm">Register as Student</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1.25rem; margin-bottom:0.5rem;">Benefits for Recruiters</h2>
+        <p style="font-size:0.9rem; color:var(--text-muted);">Practical hiring management without cluttered spreadsheets.</p>
+        <ul class="clean-list">
+          <li>Manage your company profile alongside active job and internship openings.</li>
+          <li>Publish detailed listings with eligibility criteria, deadlines, and compensation.</li>
+          <li>Review candidate academic details and download PDF resumes securely.</li>
+          <li>Shortlist, review, select, or reject applicants with organized status tracking.</li>
+        </ul>
+        <div style="margin-top:1.25rem;">
+          <a href="{{ url_for('auth.register_recruiter') }}" class="btn btn-secondary btn-sm">Register as Recruiter</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

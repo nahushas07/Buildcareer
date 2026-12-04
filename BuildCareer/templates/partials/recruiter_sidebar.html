@@ -1,0 +1,12 @@
+<aside class="dashboard-sidebar" aria-label="Recruiter menu">
+  <div class="sidebar-heading">Recruiter Workspace</div>
+  <nav class="sidebar-nav">
+    <a href="{{ url_for('recruiter.dashboard') }}" class="sidebar-link {% if request.endpoint == 'recruiter.dashboard' %}active{% endif %}">Dashboard</a>
+    <a href="{{ url_for('recruiter.company_profile') }}" class="sidebar-link {% if request.endpoint == 'recruiter.company_profile' %}active{% endif %}">Company Profile</a>
+    <a href="{{ url_for('recruiter.create_job') }}" class="sidebar-link {% if request.endpoint == 'recruiter.create_job' %}active{% endif %}">Post a Job</a>
+    <a href="{{ url_for('recruiter.create_internship') }}" class="sidebar-link {% if request.endpoint == 'recruiter.create_internship' %}active{% endif %}">Post an Internship</a>
+    <a href="{{ url_for('recruiter.manage_jobs') }}" class="sidebar-link {% if request.endpoint in ['recruiter.manage_jobs', 'recruiter.edit_job'] %}active{% endif %}">Manage Jobs</a>
+    <a href="{{ url_for('recruiter.manage_internships') }}" class="sidebar-link {% if request.endpoint in ['recruiter.manage_internships', 'recruiter.edit_internship'] %}active{% endif %}">Manage Internships</a>
+    <a href="{{ url_for('recruiter.applicants') }}" class="sidebar-link {% if request.endpoint in ['recruiter.applicants', 'recruiter.applicant_detail'] %}active{% endif %}">View Applicants</a>
+  </nav>
+</aside>

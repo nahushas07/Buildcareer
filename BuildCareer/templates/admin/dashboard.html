@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — BuildCareer{% endblock %}
+
+{% block content %}
+<div class="container dashboard-shell">
+  {% include "partials/admin_sidebar.html" %}
+
+  <div>
+    <div class="section-header" style="margin-bottom:1.25rem;">
+      <div>
+        <h1 style="font-size:1.5rem;">Platform Administration</h1>
+        <p class="section-subtitle">Monitor users, companies, job and internship postings, and recent application activity.</p>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:1.5rem;">
+      <div class="stat-card">
+        <div class="stat-label">Registered Students</div>
+        <div class="stat-value">{{ stats.students }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Registered Recruiters</div>
+        <div class="stat-value">{{ stats.recruiters }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Jobs (Active / Total)</div>
+        <div class="stat-value">{{ stats.active_jobs }} / {{ stats.jobs }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Internships (Active / Total)</div>
+        <div class="stat-value">{{ stats.active_internships }} / {{ stats.internships }}</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:1.5rem;">
+      <div class="stat-card">
+        <div class="stat-label">Companies Registered</div>
+        <div class="stat-value">{{ stats.companies }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Submitted Applications</div>
+        <div class="stat-value">{{ stats.applications }}</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:1.5rem;">
+      <div class="section-header" style="margin-bottom:1rem;">
+        <h2 style="font-size:1.15rem; margin:0;">Recent User Registrations</h2>
+      </div>
+      {% if recent_users %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Joined</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in recent_users %}
+                <tr>
+                  <td><strong>{{ u.full_name }}</strong></td>
+                  <td>{{ u.email }}</td>
+                  <td>{{ u.role|capitalize }}</td>
+                  <td><span class="status-label status-{{ u.account_status }}">{{ u.account_status|capitalize }}</span></td>
+                  <td class="tabular-nums">{{ u.created_at.strftime('%d %b %Y') }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="section-subtitle">No user accounts found.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="section-header" style="margin-bottom:1rem;">
+        <h2 style="font-size:1.15rem; margin:0;">Recent Contact Inquiries</h2>
+      </div>
+      {% if recent_messages %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Sender</th>
+                <th>Subject</th>
+                <th>Message</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for m in recent_messages %}
+                <tr>
+                  <td><strong>{{ m.name }}</strong><br><span style="font-size:0.8rem; color:var(--text-muted);">{{ m.email }}</span></td>
+                  <td>{{ m.subject }}</td>
+                  <td>{{ m.message[:110] }}{% if m.message|length > 110 %}...{% endif %}</td>
+                  <td class="tabular-nums">{{ m.created_at.strftime('%d %b %Y') }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="section-subtitle">No contact messages received yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

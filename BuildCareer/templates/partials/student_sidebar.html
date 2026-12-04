@@ -1,0 +1,12 @@
+<aside class="dashboard-sidebar" aria-label="Student menu">
+  <div class="sidebar-heading">Student Workspace</div>
+  <nav class="sidebar-nav">
+    <a href="{{ url_for('student.dashboard') }}" class="sidebar-link {% if request.endpoint == 'student.dashboard' %}active{% endif %}">Dashboard</a>
+    <a href="{{ url_for('student.profile') }}" class="sidebar-link {% if request.endpoint == 'student.profile' %}active{% endif %}">My Profile</a>
+    <a href="{{ url_for('student.edit_profile') }}" class="sidebar-link {% if request.endpoint == 'student.edit_profile' %}active{% endif %}">Edit Profile</a>
+    <a href="{{ url_for('student.resume') }}" class="sidebar-link {% if request.endpoint == 'student.resume' %}active{% endif %}">Resume Management</a>
+    <a href="{{ url_for('main.jobs') }}" class="sidebar-link">Browse Jobs</a>
+    <a href="{{ url_for('main.internships') }}" class="sidebar-link">Browse Internships</a>
+    <a href="{{ url_for('student.applications') }}" class="sidebar-link {% if request.endpoint in ['student.applications', 'student.application_detail'] %}active{% endif %}">My Applications</a>
+  </nav>
+</aside>

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Manage Recruiters — BuildCareer Admin{% endblock %}
+
+{% block content %}
+<div class="container dashboard-shell">
+  {% include "partials/admin_sidebar.html" %}
+
+  <div>
+    <div class="section-header" style="margin-bottom:1.25rem;">
+      <div>
+        <h1 style="font-size:1.5rem;">Manage Recruiters</h1>
+        <p class="section-subtitle">View registered recruiters, their companies, and account status.</p>
+      </div>
+    </div>
+
+    <form action="{{ url_for('admin.manage_recruiters') }}" method="get" class="filter-bar">
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+        <input type="text" name="q" class="form-control" style="max-width:340px;" placeholder="Search by name or email" value="{{ q }}">
+        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+        <a href="{{ url_for('admin.manage_recruiters') }}" class="btn btn-secondary btn-sm">Reset</a>
+      </div>
+    </form>
+
+    {% if recruiters %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Recruiter</th>
+              <th>Company</th>
+              <th>Designation</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in recruiters %}
+              <tr>
+                <td>
+                  <strong>{{ r.full_name }}</strong><br>
+                  <span style="font-size:0.8125rem; color:var(--text-muted);">{{ r.email }}</span>
+                </td>
+                <td>{{ r.recruiter_profile.company.company_name if r.recruiter_profile and r.recruiter_profile.company else 'N/A' }}</td>
+                <td>{{ r.recruiter_profile.designation if r.recruiter_profile and r.recruiter_profile.designation else 'Recruiter' }}</td>
+                <td><span class="status-label status-{{ r.account_status }}">{{ r.account_status|capitalize }}</span></td>
+                <td>
+                  <form action="{{ url_for('admin.toggle_user_status', user_id=r.id) }}" method="post" style="margin:0;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button
+                      type="submit"
+                      class="btn btn-secondary btn-sm"
+                      data-confirm="{{ 'Deactivate' if r.account_status == 'active' else 'Activate' }} recruiter account for {{ r.full_name }}?"
+                    >
+                      {{ 'Deactivate' if r.account_status == 'active' else 'Activate' }}
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No recruiters found</h3>
+        <p>No registered recruiter accounts match your search query.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Applicant Review — BuildCareer{% endblock %}
+
+{% block content %}
+<div class="container dashboard-shell">
+  {% include "partials/recruiter_sidebar.html" %}
+
+  <div>
+    <div style="margin-bottom:1rem;">
+      <a href="{{ url_for('recruiter.applicants') }}" style="font-size:0.875rem;">&larr; Back to Applicants</a>
+    </div>
+
+    <div class="detail-layout">
+      <div class="card">
+        <div class="detail-block">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap;">
+            <div>
+              <h1 style="font-size:1.5rem; margin-bottom:0.25rem;">{{ application.student.user.full_name }}</h1>
+              <div class="meta-line">
+                <span>{{ application.student.user.email }}</span>
+                {% if application.student.user.phone %}
+                  <span class="meta-sep">·</span>
+                  <span>{{ application.student.user.phone }}</span>
+                {% endif %}
+              </div>
+            </div>
+            <span class="status-label status-{{ application.application_status|lower|replace(' ', '-') }}">
+              {{ application.application_status }}
+            </span>
+          </div>
+        </div>
+
+        <div class="detail-block">
+          <h2 style="font-size:1.1rem; margin-bottom:0.6rem;">Applied Opportunity</h2>
+          <p style="margin-bottom:0.25rem;">
+            <strong>{{ application.opportunity.title }}</strong> ({{ application.opportunity_type }})
+          </p>
+          <p class="meta-line" style="margin:0;">
+            <span>Applied on {{ application.applied_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+          </p>
+        </div>
+
+        <div class="detail-block">
+          <h2 style="font-size:1.1rem; margin-bottom:0.6rem;">Academic Profile</h2>
+          <ul class="clean-list">
+            <li><strong>College:</strong> {{ application.student.college or 'Not provided' }}</li>
+            <li><strong>Degree &amp; Branch:</strong> {{ application.student.degree or 'N/A' }} {{ application.student.branch or '' }}</li>
+            <li><strong>Graduation Year:</strong> <span class="tabular-nums">{{ application.student.graduation_year or 'Not provided' }}</span></li>
+            <li><strong>Skills:</strong> {{ application.student.skills or 'Not provided' }}</li>
+          </ul>
+        </div>
+
+        <div class="detail-block">
+          <h2 style="font-size:1.1rem; margin-bottom:0.5rem;">Student Summary</h2>
+          <div class="prose-lines">{{ application.student.profile_summary or 'No profile summary provided.' }}</div>
+        </div>
+
+        <div>
+          <h2 style="font-size:1.1rem; margin-bottom:0.5rem;">Cover Letter</h2>
+          <div class="prose-lines">{{ application.cover_letter or 'No cover letter submitted.' }}</div>
+        </div>
+      </div>
+
+      <aside class="card">
+        <h2 style="font-size:1.15rem; margin-bottom:0.75rem;">Resume &amp; Status Update</h2>
+        <div style="margin-bottom:1.25rem;">
+          <a href="{{ url_for('recruiter.download_applicant_resume', app_id=application.id) }}" target="_blank" class="btn btn-secondary" style="width:100%;">
+            Open Applicant Resume (PDF)
+          </a>
+        </div>
+
+        <form action="{{ url_for('recruiter.applicant_detail', app_id=application.id) }}" method="post" data-loading-submit>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="form-group">
+            <label for="application_status" class="form-label">Update Application Status</label>
+            <select id="application_status" name="application_status" class="form-select">
+              {% for st in valid_statuses %}
+                <option value="{{ st }}" {% if application.application_status == st %}selected{% endif %}>{{ st }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="recruiter_notes" class="form-label">Notes / Interview Feedback (Optional)</label>
+            <textarea id="recruiter_notes" name="recruiter_notes" class="form-textarea" placeholder="Add internal or candidate-facing status notes.">{{ application.recruiter_notes or '' }}</textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;" data-loading-text="Updating...">Save Status Update</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+</div>
+{% endblock %}

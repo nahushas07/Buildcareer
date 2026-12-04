@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Internships — BuildCareer{% endblock %}
+
+{% block content %}
+<section class="section-tight">
+  <div class="container">
+    <div class="section-header" style="margin-bottom:1.25rem;">
+      <div>
+        <h1 class="section-title" style="font-size:1.75rem;">Internship Listings</h1>
+        <p class="section-subtitle">Explore remote, hybrid, and onsite internships for students and fresh graduates.</p>
+      </div>
+      <span class="meta-line tabular-nums">{{ pagination.total }} matching internship(s)</span>
+    </div>
+
+    <form action="{{ url_for('main.internships') }}" method="get" class="filter-bar">
+      <div class="filter-grid">
+        <div>
+          <label for="q" class="form-label">Keywords</label>
+          <input type="text" id="q" name="q" class="form-control" placeholder="Role, skills, or company" value="{{ filters.q }}">
+        </div>
+        <div>
+          <label for="location" class="form-label">Location</label>
+          <input type="text" id="location" name="location" class="form-control" placeholder="City or Remote" value="{{ filters.location }}">
+        </div>
+        <div>
+          <label for="work_mode" class="form-label">Work Mode</label>
+          <select id="work_mode" name="work_mode" class="form-select">
+            <option value="">All Modes</option>
+            {% for wm in ['Remote', 'Onsite', 'Hybrid'] %}
+              <option value="{{ wm }}" {% if filters.work_mode == wm %}selected{% endif %}>{{ wm }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="category" class="form-label">Category</label>
+          <select id="category" name="category" class="form-select">
+            <option value="">All Categories</option>
+            {% for cat in job_categories %}
+              <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <button type="submit" class="btn btn-primary">Filter</button>
+          <a href="{{ url_for('main.internships') }}" class="btn btn-secondary">Reset</a>
+        </div>
+      </div>
+    </form>
+
+    {% if internships %}
+      <div class="grid-3">
+        {% for internship in internships %}
+          <article class="listing-card">
+            <div>
+              <h2 class="listing-title">
+                <a href="{{ url_for('main.internship_detail', internship_id=internship.id) }}">{{ internship.title }}</a>
+              </h2>
+              <div class="listing-company">{{ internship.company.company_name }}</div>
+              <div class="meta-line" style="margin-bottom:0.6rem;">
+                <span>{{ internship.work_mode }}</span>
+                <span class="meta-sep">·</span>
+                <span>{{ internship.duration }}</span>
+                <span class="meta-sep">·</span>
+                <span>{{ internship.location }}</span>
+              </div>
+              <div class="meta-line">
+                <span>{{ internship.category }}</span>
+                {% if internship.stipend %}
+                  <span class="meta-sep">·</span>
+                  <span>{{ internship.stipend }}</span>
+                {% endif %}
+                {% if internship.is_demo %}
+                  <span class="meta-sep">·</span>
+                  <span>Demo</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="listing-footer">
+              <span class="meta-line tabular-nums">
+                {% if internship.deadline %}Deadline {{ internship.deadline.strftime('%d %b %Y') }}{% else %}Open{% endif %}
+              </span>
+              <a href="{{ url_for('main.internship_detail', internship_id=internship.id) }}" class="btn btn-primary btn-sm">View Details</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      {% if pagination.pages > 1 %}
+        <nav class="pagination" aria-label="Internship pages">
+          {% if pagination.has_prev %}
+            <a href="{{ url_for('main.internships', page=pagination.prev_num, q=filters.q, location=filters.location, work_mode=filters.work_mode, category=filters.category) }}" class="page-link">Previous</a>
+          {% endif %}
+          {% for p in pagination.iter_pages() %}
+            {% if p %}
+              <a href="{{ url_for('main.internships', page=p, q=filters.q, location=filters.location, work_mode=filters.work_mode, category=filters.category) }}" class="page-link {% if p == pagination.page %}active{% endif %}">{{ p }}</a>
+            {% else %}
+              <span class="page-link">...</span>
+            {% endif %}
+          {% endfor %}
+          {% if pagination.has_next %}
+            <a href="{{ url_for('main.internships', page=pagination.next_num, q=filters.q, location=filters.location, work_mode=filters.work_mode, category=filters.category) }}" class="page-link">Next</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">
+        <h3>No matching internships found</h3>
+        <p>Adjust your search filters or explore all available listings.</p>
+        <a href="{{ url_for('main.internships') }}" class="btn btn-secondary btn-sm">Clear Filters</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

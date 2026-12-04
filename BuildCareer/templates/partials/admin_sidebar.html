@@ -1,0 +1,12 @@
+<aside class="dashboard-sidebar" aria-label="Administrator menu">
+  <div class="sidebar-heading">Administrator Console</div>
+  <nav class="sidebar-nav">
+    <a href="{{ url_for('admin.dashboard') }}" class="sidebar-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">Dashboard</a>
+    <a href="{{ url_for('admin.manage_students') }}" class="sidebar-link {% if request.endpoint == 'admin.manage_students' %}active{% endif %}">Manage Students</a>
+    <a href="{{ url_for('admin.manage_recruiters') }}" class="sidebar-link {% if request.endpoint == 'admin.manage_recruiters' %}active{% endif %}">Manage Recruiters</a>
+    <a href="{{ url_for('admin.manage_companies') }}" class="sidebar-link {% if request.endpoint == 'admin.manage_companies' %}active{% endif %}">Manage Companies</a>
+    <a href="{{ url_for('admin.manage_jobs') }}" class="sidebar-link {% if request.endpoint == 'admin.manage_jobs' %}active{% endif %}">Manage Jobs</a>
+    <a href="{{ url_for('admin.manage_internships') }}" class="sidebar-link {% if request.endpoint == 'admin.manage_internships' %}active{% endif %}">Manage Internships</a>
+    <a href="{{ url_for('admin.manage_applications') }}" class="sidebar-link {% if request.endpoint == 'admin.manage_applications' %}active{% endif %}">All Applications</a>
+  </nav>
+</aside>

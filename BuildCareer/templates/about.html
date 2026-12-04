@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}About Us — BuildCareer{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:860px;">
+    <h1 style="font-size:2rem; margin-bottom:0.75rem;">About BuildCareer</h1>
+    <p style="font-size:1.05rem; color:var(--text-secondary);">
+      BuildCareer is a web-based online job and internship portal developed using Python, Flask, MySQL, SQLAlchemy ORM, and Jinja2 server-rendered templates.
+    </p>
+
+    <div class="card" style="margin-top:1.75rem;">
+      <h2 style="font-size:1.25rem; margin-bottom:0.65rem;">Project Objective</h2>
+      <p>
+        Navigating campus placements, internships, and early-career hiring often breaks down when listings and resumes are scattered across emails and messaging groups. BuildCareer centralizes opportunity discovery, resume management, and candidate review into one structured, role-based platform.
+      </p>
+      <p style="margin-bottom:0;">
+        Students can register, build academic profiles, upload PDF resumes, search opportunities, and track application decisions. Recruiters can publish roles, review qualified applicants, and update hiring statuses. Administrators oversee account health, listings, and platform integrity.
+      </p>
+    </div>
+
+    <div class="grid-3" style="margin-top:1.5rem;">
+      <div class="card">
+        <h3 style="font-size:1rem;">For Students</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin:0;">
+          Centralized academic profile, PDF resume storage, duplicate-safe applications, and live status history.
+        </p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1rem;">For Recruiters</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin:0;">
+          Dedicated company profile, separate Job and Internship modules, and scoped applicant review tools.
+        </p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1rem;">For Administrators</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin:0;">
+          Full oversight across users, companies, listings, and application records with moderation controls.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

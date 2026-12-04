@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Company Profile — BuildCareer{% endblock %}
+
+{% block content %}
+<div class="container dashboard-shell">
+  {% include "partials/recruiter_sidebar.html" %}
+
+  <div>
+    <div class="section-header" style="margin-bottom:1.25rem;">
+      <div>
+        <h1 style="font-size:1.5rem;">Company Profile</h1>
+        <p class="section-subtitle">Manage the organization details shown on your job and internship listings.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <form action="{{ url_for('recruiter.company_profile') }}" method="post" data-loading-submit>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="company_name" class="form-label">Company Name *</label>
+            <input type="text" id="company_name" name="company_name" class="form-control" required value="{{ company.company_name }}">
+          </div>
+          <div class="form-group">
+            <label for="designation" class="form-label">Your Designation</label>
+            <input type="text" id="designation" name="designation" class="form-control" value="{{ profile.designation or '' }}">
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="location" class="form-label">Location</label>
+            <input type="text" id="location" name="location" class="form-control" value="{{ company.location or '' }}">
+          </div>
+          <div class="form-group">
+            <label for="contact_email" class="form-label">Contact Email</label>
+            <input type="email" id="contact_email" name="contact_email" class="form-control" value="{{ company.contact_email or '' }}">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="website" class="form-label">Website URL</label>
+          <input type="url" id="website" name="website" class="form-control" placeholder="https://company.com" value="{{ company.website or '' }}">
+        </div>
+
+        <div class="form-group">
+          <label for="description" class="form-label">Company Description</label>
+          <textarea id="description" name="description" class="form-textarea">{{ company.description or '' }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" data-loading-text="Saving...">Update Company Profile</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Manage Internships — BuildCareer{% endblock %}
+
+{% block content %}
+<div class="container dashboard-shell">
+  {% include "partials/recruiter_sidebar.html" %}
+
+  <div>
+    <div class="section-header" style="margin-bottom:1.25rem;">
+      <div>
+        <h1 style="font-size:1.5rem;">Manage Internship Listings</h1>
+        <p class="section-subtitle">Update details, toggle availability, or review internship applicants.</p>
+      </div>
+      <a href="{{ url_for('recruiter.create_internship') }}" class="btn btn-primary btn-sm">Create Internship</a>
+    </div>
+
+    <div class="filter-bar">
+      <form action="{{ url_for('recruiter.manage_internships') }}" method="get" style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
+        <label for="status" class="form-label" style="margin:0;">Status:</label>
+        <select id="status" name="status" class="form-select" style="width:auto; min-width:160px;">
+          <option value="">All Statuses</option>
+          <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+          <option value="closed" {% if status_filter == 'closed' %}selected{% endif %}>Closed</option>
+        </select>
+        <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+      </form>
+    </div>
+
+    {% if internships %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Internship Title</th>
+              <th>Work Mode</th>
+              <th>Duration</th>
+              <th>Applicants</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for internship in internships %}
+              <tr>
+                <td>
+                  <a href="{{ url_for('main.internship_detail', internship_id=internship.id) }}"><strong>{{ internship.title }}</strong></a>
+                </td>
+                <td>{{ internship.work_mode }}</td>
+                <td>{{ internship.duration }}</td>
+                <td class="tabular-nums">
+                  <a href="{{ url_for('recruiter.applicants', listing='internship_' ~ internship.id) }}">{{ internship.applications|length }}</a>
+                </td>
+                <td>
+                  <span class="status-label status-{{ internship.status }}">{{ internship.status|capitalize }}</span>
+                </td>
+                <td>
+                  <div class="table-actions">
+                    <a href="{{ url_for('recruiter.edit_internship', internship_id=internship.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                    <form action="{{ url_for('recruiter.toggle_internship_status', internship_id=internship.id) }}" method="post" style="margin:0;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-secondary btn-sm">
+                        {{ 'Close' if internship.status == 'active' else 'Reopen' }}
+                      </button>
+                    </form>
+                    <form action="{{ url_for('recruiter.delete_internship', internship_id=internship.id) }}" method="post" style="margin:0;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-danger btn-sm" data-confirm="Delete internship '{{ internship.title }}' and all its applications?">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No internship postings yet</h3>
+        <p>Create an internship listing to connect with college students.</p>
+        <a href="{{ url_for('recruiter.create_internship') }}" class="btn btn-primary btn-sm">Post an Internship</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

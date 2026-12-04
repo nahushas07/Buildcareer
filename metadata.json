@@ -1,0 +1,6 @@
+{
+  "name": "BuildCareer",
+  "description": "Online Job and Internship Portal built with Python, Flask, MySQL, SQLAlchemy, and Jinja2.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

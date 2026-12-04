@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile — BuildCareer{% endblock %}
+
+{% block content %}
+<div class="container dashboard-shell">
+  {% include "partials/student_sidebar.html" %}
+
+  <div>
+    <div class="section-header" style="margin-bottom:1.25rem;">
+      <div>
+        <h1 style="font-size:1.5rem;">Edit Student Profile</h1>
+        <p class="section-subtitle">Keep your academic and skill details accurate for recruiters.</p>
+      </div>
+      <a href="{{ url_for('student.profile') }}" class="btn btn-secondary btn-sm">View Profile</a>
+    </div>
+
+    <div class="card">
+      <form action="{{ url_for('student.edit_profile') }}" method="post" data-loading-submit>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="full_name" class="form-label">Full Name *</label>
+            <input type="text" id="full_name" name="full_name" class="form-control" required value="{{ current_user.full_name }}">
+          </div>
+          <div class="form-group">
+            <label for="phone" class="form-label">Phone Number</label>
+            <input type="text" id="phone" name="phone" class="form-control" value="{{ current_user.phone or '' }}">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="college" class="form-label">College / University</label>
+          <input type="text" id="college" name="college" class="form-control" value="{{ profile.college or '' }}">
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="degree" class="form-label">Degree</label>
+            <input type="text" id="degree" name="degree" class="form-control" placeholder="e.g., B.Tech" value="{{ profile.degree or '' }}">
+          </div>
+          <div class="form-group">
+            <label for="branch" class="form-label">Branch / Major</label>
+            <input type="text" id="branch" name="branch" class="form-control" placeholder="e.g., Computer Science" value="{{ profile.branch or '' }}">
+          </div>
+          <div class="form-group">
+            <label for="graduation_year" class="form-label">Graduation Year</label>
+            <input type="number" id="graduation_year" name="graduation_year" class="form-control" min="1990" max="2035" value="{{ profile.graduation_year or '' }}">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="skills" class="form-label">Technical & Professional Skills</label>
+          <input type="text" id="skills" name="skills" class="form-control" placeholder="Python, Flask, MySQL, HTML5, CSS3, JavaScript" value="{{ profile.skills or '' }}">
+          <span class="form-hint">Separate skills with commas.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="profile_summary" class="form-label">Profile Summary</label>
+          <textarea id="profile_summary" name="profile_summary" class="form-textarea" placeholder="Summarize your academic projects, coursework, and career interests.">{{ profile.profile_summary or '' }}</textarea>
+        </div>
+
+        <div style="display:flex; gap:0.75rem;">
+          <button type="submit" class="btn btn-primary" data-loading-text="Saving...">Save Changes</button>
+          <a href="{{ url_for('student.profile') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Manage Companies — BuildCareer Admin{% endblock %}
+
+{% block content %}
+<div class="container dashboard-shell">
+  {% include "partials/admin_sidebar.html" %}
+
+  <div>
+    <div class="section-header" style="margin-bottom:1.25rem;">
+      <div>
+        <h1 style="font-size:1.5rem;">Manage Companies</h1>
+        <p class="section-subtitle">Inspect company profiles and remove invalid or unauthorized records.</p>
+      </div>
+    </div>
+
+    <form action="{{ url_for('admin.manage_companies') }}" method="get" class="filter-bar">
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+        <input type="text" name="q" class="form-control" style="max-width:340px;" placeholder="Search company or location" value="{{ q }}">
+        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+        <a href="{{ url_for('admin.manage_companies') }}" class="btn btn-secondary btn-sm">Reset</a>
+      </div>
+    </form>
+
+    {% if companies %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Location</th>
+              <th>Jobs</th>
+              <th>Internships</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in companies %}
+              <tr>
+                <td>
+                  <strong>{{ c.company_name }}</strong>
+                  {% if c.is_demo %}<span class="meta-line">Demo Record</span>{% endif %}
+                </td>
+                <td>{{ c.location or 'Not specified' }}</td>
+                <td class="tabular-nums">{{ c.jobs|length }}</td>
+                <td class="tabular-nums">{{ c.internships|length }}</td>
+                <td>
+                  <form action="{{ url_for('admin.delete_company', company_id=c.id) }}" method="post" style="margin:0;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button
+                      type="submit"
+                      class="btn btn-danger btn-sm"
+                      data-confirm="Remove company '{{ c.company_name }}' along with its recruiter account and all listings?"
+                    >
+                      Delete
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No companies found</h3>
+        <p>No company profiles match your search.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

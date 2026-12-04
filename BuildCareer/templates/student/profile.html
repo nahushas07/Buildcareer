@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}My Profile — BuildCareer{% endblock %}
+
+{% block content %}
+<div class="container dashboard-shell">
+  {% include "partials/student_sidebar.html" %}
+
+  <div>
+    <div class="section-header" style="margin-bottom:1.25rem;">
+      <div>
+        <h1 style="font-size:1.5rem;">Student Profile</h1>
+        <p class="section-subtitle">Review your contact, academic, and skills information.</p>
+      </div>
+      <a href="{{ url_for('student.edit_profile') }}" class="btn btn-primary btn-sm">Edit Profile</a>
+    </div>
+
+    <div class="card">
+      <ul class="clean-list">
+        <li><strong>Full Name:</strong> {{ current_user.full_name }}</li>
+        <li><strong>Email Address:</strong> {{ current_user.email }}</li>
+        <li><strong>Phone Number:</strong> {{ current_user.phone or 'Not provided' }}</li>
+        <li><strong>College / University:</strong> {{ profile.college or 'Not provided' }}</li>
+        <li><strong>Degree:</strong> {{ profile.degree or 'Not provided' }}</li>
+        <li><strong>Branch / Specialization:</strong> {{ profile.branch or 'Not provided' }}</li>
+        <li><strong>Graduation Year:</strong> <span class="tabular-nums">{{ profile.graduation_year or 'Not provided' }}</span></li>
+        <li><strong>Skills:</strong> {{ profile.skills or 'Not provided' }}</li>
+        <li>
+          <strong>Profile Summary:</strong>
+          <div class="prose-lines" style="margin-top:0.35rem;">{{ profile.profile_summary or 'No summary added yet.' }}</div>
+        </li>
+        <li>
+          <strong>Uploaded Resume:</strong>
+          {% if profile.resume_path %}
+            <a href="{{ url_for('student.download_own_resume') }}" target="_blank">View Uploaded PDF Resume</a>
+          {% else %}
+            Not uploaded (<a href="{{ url_for('student.resume') }}">Upload PDF</a>)
+          {% endif %}
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

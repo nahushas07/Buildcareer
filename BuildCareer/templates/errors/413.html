@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}File Too Large — BuildCareer{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:560px;">
+    <div class="empty-state">
+      <h1 style="font-size:1.5rem;">413 — Uploaded File Too Large</h1>
+      <p>Please upload a PDF resume smaller than 5 MB.</p>
+      <a href="javascript:history.back()" class="btn btn-primary btn-sm">Go Back</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

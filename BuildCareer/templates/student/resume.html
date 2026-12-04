@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Resume Management — BuildCareer{% endblock %}
+
+{% block content %}
+<div class="container dashboard-shell">
+  {% include "partials/student_sidebar.html" %}
+
+  <div>
+    <div class="section-header" style="margin-bottom:1.25rem;">
+      <div>
+        <h1 style="font-size:1.5rem;">Resume Management</h1>
+        <p class="section-subtitle">Upload or update your PDF resume for job and internship applications.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2 style="font-size:1.1rem; margin-bottom:0.75rem;">Current Resume</h2>
+        {% if profile.resume_path %}
+          <p style="font-size:0.9rem; color:var(--text-secondary);">
+            A PDF resume is currently stored on your profile and available when applying to listings.
+          </p>
+          <div class="meta-line" style="margin-bottom:1rem;">
+            <span>Stored file: <code style="font-family:'JetBrains Mono', monospace;">{{ profile.resume_path }}</code></span>
+          </div>
+          <a href="{{ url_for('student.download_own_resume') }}" target="_blank" class="btn btn-secondary btn-sm">Open Saved Resume (PDF)</a>
+        {% else %}
+          <p style="font-size:0.9rem; color:var(--text-muted); margin:0;">
+            No resume uploaded yet. Upload a PDF document using the form on the right.
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1.1rem; margin-bottom:0.75rem;">Upload / Replace PDF Resume</h2>
+        <form action="{{ url_for('student.resume') }}" method="post" enctype="multipart/form-data" data-loading-submit>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="form-group">
+            <label for="resume" class="form-label">Select PDF File *</label>
+            <input
+              type="file"
+              id="resume"
+              name="resume"
+              accept=".pdf,application/pdf"
+              required
+              class="form-control"
+              data-pdf-only
+              data-feedback-id="profile-resume-feedback"
+            >
+            <span id="profile-resume-feedback" class="form-hint">PDF format only. Maximum file size: 5 MB.</span>
+          </div>
+
+          <button type="submit" class="btn btn-primary" data-loading-text="Uploading...">Upload Resume</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

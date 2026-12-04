@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}{{ internship.title }} — {{ internship.company.company_name }} | BuildCareer{% endblock %}
+
+{% block content %}
+<section class="section-tight">
+  <div class="container">
+    <div style="margin-bottom:1rem;">
+      <a href="{{ url_for('main.internships') }}" style="font-size:0.875rem;">&larr; Back to Internship Listings</a>
+    </div>
+
+    <div class="detail-layout">
+      <div class="card">
+        <div class="detail-block">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap;">
+            <div>
+              <h1 style="font-size:1.75rem; margin-bottom:0.3rem;">{{ internship.title }}</h1>
+              <div style="font-size:1rem; font-weight:500; color:var(--text-secondary);">{{ internship.company.company_name }}</div>
+            </div>
+            <span class="status-label status-{{ internship.status }}">{{ internship.status|capitalize }}</span>
+          </div>
+
+          <div class="meta-line" style="margin-top:0.85rem;">
+            <span>{{ internship.work_mode }}</span>
+            <span class="meta-sep">·</span>
+            <span>{{ internship.duration }}</span>
+            <span class="meta-sep">·</span>
+            <span>{{ internship.location }}</span>
+            <span class="meta-sep">·</span>
+            <span>{{ internship.category }}</span>
+            {% if internship.stipend %}
+              <span class="meta-sep">·</span>
+              <span>{{ internship.stipend }}</span>
+            {% endif %}
+            {% if internship.is_demo %}
+              <span class="meta-sep">·</span>
+              <span>Demo Listing</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="detail-block">
+          <h2 style="font-size:1.15rem; margin-bottom:0.5rem;">Internship Overview</h2>
+          <div class="prose-lines">{{ internship.description }}</div>
+        </div>
+
+        <div class="detail-block">
+          <h2 style="font-size:1.15rem; margin-bottom:0.5rem;">Responsibilities</h2>
+          <div class="prose-lines">{{ internship.responsibilities }}</div>
+        </div>
+
+        <div class="detail-block">
+          <h2 style="font-size:1.15rem; margin-bottom:0.5rem;">Eligibility</h2>
+          <div class="prose-lines">{{ internship.eligibility }}</div>
+        </div>
+
+        <div class="detail-block">
+          <h2 style="font-size:1.15rem; margin-bottom:0.5rem;">Required Skills</h2>
+          <p style="margin:0; color:var(--text-secondary);">{{ internship.skills }}</p>
+        </div>
+
+        <div>
+          <h2 style="font-size:1.15rem; margin-bottom:0.5rem;">About {{ internship.company.company_name }}</h2>
+          <p style="margin-bottom:0.5rem;">{{ internship.company.description or "Company overview not provided." }}</p>
+          <div class="meta-line">
+            {% if internship.company.location %}<span>{{ internship.company.location }}</span>{% endif %}
+            {% if internship.company.website %}
+              <span class="meta-sep">·</span>
+              <a href="{{ internship.company.website }}" target="_blank" rel="noopener noreferrer">Company Website</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <aside class="card">
+        <h2 style="font-size:1.15rem; margin-bottom:0.75rem;">Internship Summary</h2>
+        <ul class="clean-list" style="margin-bottom:1.25rem;">
+          <li><strong>Posted:</strong> <span class="tabular-nums">{{ internship.created_at.strftime('%d %b %Y') }}</span></li>
+          <li><strong>Deadline:</strong> <span class="tabular-nums">{% if internship.deadline %}{{ internship.deadline.strftime('%d %b %Y') }}{% else %}Open{% endif %}</span></li>
+          <li><strong>Duration:</strong> {{ internship.duration }}</li>
+          <li><strong>Work Mode:</strong> {{ internship.work_mode }}</li>
+          <li><strong>Stipend:</strong> {{ internship.stipend or 'Unpaid / Not specified' }}</li>
+        </ul>
+
+        {% if current_user.is_authenticated and current_user.role == 'student' %}
+          {% if existing_application %}
+            <div class="alert alert-info" style="margin-bottom:1rem;">
+              <span>You applied on {{ existing_application.applied_at.strftime('%d %b %Y') }}. Current status: <strong>{{ existing_application.application_status }}</strong>.</span>
+            </div>
+            <a href="{{ url_for('student.application_detail', app_id=existing_application.id) }}" class="btn btn-secondary" style="width:100%;">
+              View Application
+            </a>
+          {% elif not internship.is_accepting_applications %}
+            <div class="alert alert-warning" style="margin-bottom:0;">
+              <span>This internship is closed or past its application deadline.</span>
+            </div>
+          {% else %}
+            <form action="{{ url_for('student.apply_internship', internship_id=internship.id) }}" method="post" enctype="multipart/form-data" data-loading-submit>
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+              <div class="form-group">
+                <label class="form-label">Resume (PDF)</label>
+                {% if current_user.student_profile and current_user.student_profile.resume_path %}
+                  <div style="margin-bottom:0.5rem;">
+                    <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.875rem;">
+                      <input type="radio" name="resume_choice" value="existing" checked>
+                      <span>Use my saved profile resume</span>
+                    </label>
+                    <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.875rem; margin-top:0.3rem;">
+                      <input type="radio" name="resume_choice" value="upload">
+                      <span>Upload a different PDF resume</span>
+                    </label>
+                  </div>
+                {% else %}
+                  <input type="hidden" name="resume_choice" value="upload">
+                  <p class="form-hint" style="margin-bottom:0.5rem;">Please attach a PDF resume to apply.</p>
+                {% endif %}
+                <input
+                  type="file"
+                  name="resume"
+                  accept=".pdf,application/pdf"
+                  class="form-control"
+                  data-pdf-only
+                  data-feedback-id="intern-resume-feedback"
+                >
+                <span id="intern-resume-feedback" class="form-hint">PDF only, max 5 MB.</span>
+              </div>
+
+              <div class="form-group">
+                <label for="cover_letter" class="form-label">Cover Letter / Note (Optional)</label>
+                <textarea id="cover_letter" name="cover_letter" class="form-textarea" placeholder="Share relevant coursework, projects, or availability."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width:100%;" data-loading-text="Submitting Application...">
+                Apply for Internship
+              </button>
+            </form>
+          {% endif %}
+        {% elif current_user.is_authenticated %}
+          <div class="alert alert-info" style="margin-bottom:0;">
+            <span>Only student accounts can submit internship applications.</span>
+          </div>
+        {% else %}
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1rem;">
+            Sign in with a student account to apply for this internship.
+          </p>
+          <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-primary" style="width:100%; margin-bottom:0.6rem;">Sign In to Apply</a>
+          <a href="{{ url_for('auth.register_student') }}" class="btn btn-secondary" style="width:100%;">Create Student Account</a>
+        {% endif %}
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

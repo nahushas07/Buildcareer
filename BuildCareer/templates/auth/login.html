@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Login — BuildCareer{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="auth-wrap card">
+    <h1 style="font-size:1.5rem; margin-bottom:0.35rem;">Sign In to BuildCareer</h1>
+    <p style="color:var(--text-muted); font-size:0.9375rem; margin-bottom:1.5rem;">
+      Access your student, recruiter, or administrator account.
+    </p>
+
+    <form action="{{ url_for('auth.login') }}" method="post" data-loading-submit>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if request.args.get('next') %}
+        <input type="hidden" name="next" value="{{ request.args.get('next') }}">
+      {% endif %}
+
+      <div class="form-group">
+        <label for="email" class="form-label">Email Address</label>
+        <input type="email" id="email" name="email" class="form-control" required value="{{ email or '' }}" autocomplete="email">
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" id="password" name="password" class="form-control" required autocomplete="current-password">
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;" data-loading-text="Signing In...">Sign In</button>
+    </form>
+
+    <div style="margin-top:1.5rem; padding-top:1rem; border-top:1px solid var(--border-subtle); font-size:0.875rem; color:var(--text-muted);">
+      New to BuildCareer?
+      <a href="{{ url_for('auth.register_student') }}">Register as Student</a>
+      <span class="meta-sep">·</span>
+      <a href="{{ url_for('auth.register_recruiter') }}">Register as Recruiter</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

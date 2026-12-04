@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Recruiter Dashboard — BuildCareer{% endblock %}
+
+{% block content %}
+<div class="container dashboard-shell">
+  {% include "partials/recruiter_sidebar.html" %}
+
+  <div>
+    <div class="section-header" style="margin-bottom:1.25rem;">
+      <div>
+        <h1 style="font-size:1.5rem;">{{ company.company_name }}</h1>
+        <p class="section-subtitle">Signed in as {{ current_user.full_name }}{% if profile.designation %} · {{ profile.designation }}{% endif %}</p>
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <a href="{{ url_for('recruiter.create_job') }}" class="btn btn-primary btn-sm">Post a Job</a>
+        <a href="{{ url_for('recruiter.create_internship') }}" class="btn btn-secondary btn-sm">Post an Internship</a>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:1.5rem;">
+      <div class="stat-card">
+        <div class="stat-label">Active Jobs</div>
+        <div class="stat-value">{{ metrics.active_jobs }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active Internships</div>
+        <div class="stat-value">{{ metrics.active_internships }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Applications</div>
+        <div class="stat-value">{{ metrics.total_applications }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Shortlisted / Selected</div>
+        <div class="stat-value">{{ metrics.shortlisted + metrics.selected }}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-header" style="margin-bottom:1rem;">
+        <h2 style="font-size:1.15rem; margin:0;">Recent Applicants</h2>
+        <a href="{{ url_for('recruiter.applicants') }}" style="font-size:0.875rem;">View All Applicants</a>
+      </div>
+
+      {% if recent_applications %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Candidate</th>
+                <th>Applied Role</th>
+                <th>Type</th>
+                <th>Applied Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for app in recent_applications %}
+                <tr>
+                  <td><strong>{{ app.student.user.full_name }}</strong></td>
+                  <td>{{ app.opportunity.title }}</td>
+                  <td>{{ app.opportunity_type }}</td>
+                  <td class="tabular-nums">{{ app.applied_at.strftime('%d %b %Y') }}</td>
+                  <td>
+                    <span class="status-label status-{{ app.application_status|lower|replace(' ', '-') }}">
+                      {{ app.application_status }}
+                    </span>
+                  </td>
+                  <td>
+                    <a href="{{ url_for('recruiter.applicant_detail', app_id=app.id) }}" class="btn btn-secondary btn-sm">Review</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h3>No applications received yet</h3>
+          <p>Publish a job or internship posting to start receiving student applications.</p>
+          <a href="{{ url_for('recruiter.create_job') }}" class="btn btn-primary btn-sm">Create Job Posting</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Find Jobs — BuildCareer{% endblock %}
+
+{% block content %}
+<section class="section-tight">
+  <div class="container">
+    <div class="section-header" style="margin-bottom:1.25rem;">
+      <div>
+        <h1 class="section-title" style="font-size:1.75rem;">Job Listings</h1>
+        <p class="section-subtitle">Search active full-time, part-time, and contract opportunities.</p>
+      </div>
+      <span class="meta-line tabular-nums">{{ pagination.total }} matching job(s)</span>
+    </div>
+
+    <form action="{{ url_for('main.jobs') }}" method="get" class="filter-bar">
+      <div class="filter-grid">
+        <div>
+          <label for="q" class="form-label">Keywords</label>
+          <input type="text" id="q" name="q" class="form-control" placeholder="Title, skills, or company" value="{{ filters.q }}">
+        </div>
+        <div>
+          <label for="location" class="form-label">Location</label>
+          <input type="text" id="location" name="location" class="form-control" placeholder="City or Remote" value="{{ filters.location }}">
+        </div>
+        <div>
+          <label for="employment_type" class="form-label">Employment Type</label>
+          <select id="employment_type" name="employment_type" class="form-select">
+            <option value="">All Types</option>
+            {% for et in ['Full-time', 'Part-time', 'Contract'] %}
+              <option value="{{ et }}" {% if filters.employment_type == et %}selected{% endif %}>{{ et }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="category" class="form-label">Category</label>
+          <select id="category" name="category" class="form-select">
+            <option value="">All Categories</option>
+            {% for cat in job_categories %}
+              <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <button type="submit" class="btn btn-primary">Filter</button>
+          <a href="{{ url_for('main.jobs') }}" class="btn btn-secondary">Reset</a>
+        </div>
+      </div>
+    </form>
+
+    {% if jobs %}
+      <div class="grid-3">
+        {% for job in jobs %}
+          <article class="listing-card">
+            <div>
+              <h2 class="listing-title">
+                <a href="{{ url_for('main.job_detail', job_id=job.id) }}">{{ job.title }}</a>
+              </h2>
+              <div class="listing-company">{{ job.company.company_name }}</div>
+              <div class="meta-line" style="margin-bottom:0.6rem;">
+                <span>{{ job.location }}</span>
+                <span class="meta-sep">·</span>
+                <span>{{ job.employment_type }}</span>
+                <span class="meta-sep">·</span>
+                <span>{{ job.experience }}</span>
+              </div>
+              <div class="meta-line">
+                <span>{{ job.category }}</span>
+                {% if job.salary %}
+                  <span class="meta-sep">·</span>
+                  <span>{{ job.salary }}</span>
+                {% endif %}
+                {% if job.is_demo %}
+                  <span class="meta-sep">·</span>
+                  <span>Demo</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="listing-footer">
+              <span class="meta-line tabular-nums">
+                {% if job.deadline %}Deadline {{ job.deadline.strftime('%d %b %Y') }}{% else %}Open{% endif %}
+              </span>
+              <a href="{{ url_for('main.job_detail', job_id=job.id) }}" class="btn btn-primary btn-sm">View Details</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      {% if pagination.pages > 1 %}
+        <nav class="pagination" aria-label="Job pages">
+          {% if pagination.has_prev %}
+            <a href="{{ url_for('main.jobs', page=pagination.prev_num, q=filters.q, location=filters.location, employment_type=filters.employment_type, category=filters.category) }}" class="page-link">Previous</a>
+          {% endif %}
+          {% for p in pagination.iter_pages() %}
+            {% if p %}
+              <a href="{{ url_for('main.jobs', page=p, q=filters.q, location=filters.location, employment_type=filters.employment_type, category=filters.category) }}" class="page-link {% if p == pagination.page %}active{% endif %}">{{ p }}</a>
+            {% else %}
+              <span class="page-link">...</span>
+            {% endif %}
+          {% endfor %}
+          {% if pagination.has_next %}
+            <a href="{{ url_for('main.jobs', page=pagination.next_num, q=filters.q, location=filters.location, employment_type=filters.employment_type, category=filters.category) }}" class="page-link">Next</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">
+        <h3>No matching jobs found</h3>
+        <p>Try clearing one or more filters or broadening your keyword search.</p>
+        <a href="{{ url_for('main.jobs') }}" class="btn btn-secondary btn-sm">Clear Filters</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Manage Job Listings — BuildCareer{% endblock %}
+
+{% block content %}
+<div class="container dashboard-shell">
+  {% include "partials/recruiter_sidebar.html" %}
+
+  <div>
+    <div class="section-header" style="margin-bottom:1.25rem;">
+      <div>
+        <h1 style="font-size:1.5rem;">Manage Job Listings</h1>
+        <p class="section-subtitle">Edit, close, or review applications for your company's job postings.</p>
+      </div>
+      <a href="{{ url_for('recruiter.create_job') }}" class="btn btn-primary btn-sm">Create Job</a>
+    </div>
+
+    <div class="filter-bar">
+      <form action="{{ url_for('recruiter.manage_jobs') }}" method="get" style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
+        <label for="status" class="form-label" style="margin:0;">Status:</label>
+        <select id="status" name="status" class="form-select" style="width:auto; min-width:160px;">
+          <option value="">All Statuses</option>
+          <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+          <option value="closed" {% if status_filter == 'closed' %}selected{% endif %}>Closed</option>
+        </select>
+        <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+      </form>
+    </div>
+
+    {% if jobs %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Job Title</th>
+              <th>Location</th>
+              <th>Type</th>
+              <th>Applicants</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for job in jobs %}
+              <tr>
+                <td>
+                  <a href="{{ url_for('main.job_detail', job_id=job.id) }}"><strong>{{ job.title }}</strong></a>
+                </td>
+                <td>{{ job.location }}</td>
+                <td>{{ job.employment_type }}</td>
+                <td class="tabular-nums">
+                  <a href="{{ url_for('recruiter.applicants', listing='job_' ~ job.id) }}">{{ job.applications|length }}</a>
+                </td>
+                <td>
+                  <span class="status-label status-{{ job.status }}">{{ job.status|capitalize }}</span>
+                </td>
+                <td>
+                  <div class="table-actions">
+                    <a href="{{ url_for('recruiter.edit_job', job_id=job.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                    <form action="{{ url_for('recruiter.toggle_job_status', job_id=job.id) }}" method="post" style="margin:0;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-secondary btn-sm">
+                        {{ 'Close' if job.status == 'active' else 'Reopen' }}
+                      </button>
+                    </form>
+                    <form action="{{ url_for('recruiter.delete_job', job_id=job.id) }}" method="post" style="margin:0;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-danger btn-sm" data-confirm="Delete job posting '{{ job.title }}' and all its applications?">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No job postings yet</h3>
+        <p>Publish your first job opening to start attracting qualified candidates.</p>
+        <a href="{{ url_for('recruiter.create_job') }}" class="btn btn-primary btn-sm">Post a Job</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

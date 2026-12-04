@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Manage Students — BuildCareer Admin{% endblock %}
+
+{% block content %}
+<div class="container dashboard-shell">
+  {% include "partials/admin_sidebar.html" %}
+
+  <div>
+    <div class="section-header" style="margin-bottom:1.25rem;">
+      <div>
+        <h1 style="font-size:1.5rem;">Manage Students</h1>
+        <p class="section-subtitle">View registered student accounts and activate or deactivate access.</p>
+      </div>
+    </div>
+
+    <form action="{{ url_for('admin.manage_students') }}" method="get" class="filter-bar">
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+        <input type="text" name="q" class="form-control" style="max-width:340px;" placeholder="Search by name or email" value="{{ q }}">
+        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+        <a href="{{ url_for('admin.manage_students') }}" class="btn btn-secondary btn-sm">Reset</a>
+      </div>
+    </form>
+
+    {% if students %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>College / Degree</th>
+              <th>Applications</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in students %}
+              <tr>
+                <td>
+                  <strong>{{ s.full_name }}</strong><br>
+                  <span style="font-size:0.8125rem; color:var(--text-muted);">{{ s.email }}</span>
+                </td>
+                <td>
+                  {{ s.student_profile.college if s.student_profile and s.student_profile.college else 'Not specified' }}
+                  {% if s.student_profile and s.student_profile.degree %}
+                    <br><span style="font-size:0.8125rem; color:var(--text-muted);">{{ s.student_profile.degree }} {{ s.student_profile.branch or '' }}</span>
+                  {% endif %}
+                </td>
+                <td class="tabular-nums">{{ s.student_profile.applications|length if s.student_profile else 0 }}</td>
+                <td><span class="status-label status-{{ s.account_status }}">{{ s.account_status|capitalize }}</span></td>
+                <td>
+                  <form action="{{ url_for('admin.toggle_user_status', user_id=s.id) }}" method="post" style="margin:0;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button
+                      type="submit"
+                      class="btn btn-secondary btn-sm"
+                      data-confirm="{{ 'Deactivate' if s.account_status == 'active' else 'Activate' }} account for {{ s.full_name }}?"
+                    >
+                      {{ 'Deactivate' if s.account_status == 'active' else 'Activate' }}
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No students found</h3>
+        <p>No registered student accounts match your search query.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

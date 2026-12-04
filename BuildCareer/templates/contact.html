@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — BuildCareer{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:920px;">
+    <h1 style="font-size:2rem; margin-bottom:0.5rem;">Contact Us</h1>
+    <p style="color:var(--text-muted); margin-bottom:2rem;">
+      Have a question about job postings, student accounts, or recruiter onboarding? Send us a message below.
+    </p>
+
+    <div class="detail-layout">
+      <div class="card">
+        <h2 style="font-size:1.2rem; margin-bottom:1rem;">Send a Message</h2>
+        <form action="{{ url_for('main.contact') }}" method="post" data-loading-submit>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="form-group">
+            <label for="name" class="form-label">Full Name</label>
+            <input type="text" id="name" name="name" class="form-control" required value="{{ form_data.get('name', '') }}">
+          </div>
+
+          <div class="form-group">
+            <label for="email" class="form-label">Email Address</label>
+            <input type="email" id="email" name="email" class="form-control" required value="{{ form_data.get('email', '') }}">
+          </div>
+
+          <div class="form-group">
+            <label for="subject" class="form-label">Subject</label>
+            <input type="text" id="subject" name="subject" class="form-control" required value="{{ form_data.get('subject', '') }}">
+          </div>
+
+          <div class="form-group">
+            <label for="message" class="form-label">Message</label>
+            <textarea id="message" name="message" class="form-textarea" required minlength="10">{{ form_data.get('message', '') }}</textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" data-loading-text="Sending...">Send Message</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1.15rem; margin-bottom:0.75rem;">Portal Support Information</h2>
+        <ul class="clean-list">
+          <li><strong>Support Email:</strong> support@buildcareer.local</li>
+          <li><strong>Recruiter Onboarding:</strong> recruiters@buildcareer.local</li>
+          <li><strong>Office Hours:</strong> Monday to Friday, 9:00 AM – 6:00 PM</li>
+          <li><strong>Account Help:</strong> Students and recruiters can update profiles directly from their dashboards after signing in.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

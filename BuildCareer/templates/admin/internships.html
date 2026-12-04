@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Manage Internships — BuildCareer Admin{% endblock %}
+
+{% block content %}
+<div class="container dashboard-shell">
+  {% include "partials/admin_sidebar.html" %}
+
+  <div>
+    <div class="section-header" style="margin-bottom:1.25rem;">
+      <div>
+        <h1 style="font-size:1.5rem;">Manage All Internship Postings</h1>
+        <p class="section-subtitle">Inspect internship details and moderate active listings.</p>
+      </div>
+    </div>
+
+    <form action="{{ url_for('admin.manage_internships') }}" method="get" class="filter-bar">
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+        <input type="text" name="q" class="form-control" style="max-width:280px;" placeholder="Search title or company" value="{{ q }}">
+        <select name="status" class="form-select" style="width:auto; min-width:150px;">
+          <option value="">All Statuses</option>
+          <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+          <option value="closed" {% if status_filter == 'closed' %}selected{% endif %}>Closed</option>
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        <a href="{{ url_for('admin.manage_internships') }}" class="btn btn-secondary btn-sm">Reset</a>
+      </div>
+    </form>
+
+    {% if internships %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Internship Title</th>
+              <th>Company</th>
+              <th>Work Mode</th>
+              <th>Applicants</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for internship in internships %}
+              <tr>
+                <td>
+                  <a href="{{ url_for('main.internship_detail', internship_id=internship.id) }}"><strong>{{ internship.title }}</strong></a>
+                  {% if internship.is_demo %}<br><span class="meta-line">Demo Listing</span>{% endif %}
+                </td>
+                <td>{{ internship.company.company_name }}</td>
+                <td>{{ internship.work_mode }}</td>
+                <td class="tabular-nums">{{ internship.applications|length }}</td>
+                <td><span class="status-label status-{{ internship.status }}">{{ internship.status|capitalize }}</span></td>
+                <td>
+                  <div class="table-actions">
+                    <form action="{{ url_for('admin.toggle_internship_status', internship_id=internship.id) }}" method="post" style="margin:0;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-secondary btn-sm">
+                        {{ 'Close' if internship.status == 'active' else 'Activate' }}
+                      </button>
+                    </form>
+                    <form action="{{ url_for('admin.delete_internship', internship_id=internship.id) }}" method="post" style="margin:0;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-danger btn-sm" data-confirm="Permanently remove internship '{{ internship.title }}'?">Remove</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No internship postings found</h3>
+        <p>No internships match the selected filter.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

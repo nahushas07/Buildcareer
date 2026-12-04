@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Application Details — BuildCareer{% endblock %}
+
+{% block content %}
+<div class="container dashboard-shell">
+  {% include "partials/student_sidebar.html" %}
+
+  <div>
+    <div style="margin-bottom:1rem;">
+      <a href="{{ url_for('student.applications') }}" style="font-size:0.875rem;">&larr; Back to My Applications</a>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
+        <div>
+          <h1 style="font-size:1.5rem; margin-bottom:0.25rem;">{{ application.opportunity.title }}</h1>
+          <div class="meta-line">
+            <span>{{ application.opportunity.company.company_name }}</span>
+            <span class="meta-sep">·</span>
+            <span>{{ application.opportunity_type }}</span>
+            <span class="meta-sep">·</span>
+            <span class="tabular-nums">Applied {{ application.applied_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+          </div>
+        </div>
+        <span class="status-label status-{{ application.application_status|lower|replace(' ', '-') }}">
+          {{ application.application_status }}
+        </span>
+      </div>
+
+      <ul class="clean-list" style="margin-bottom:1.25rem;">
+        <li><strong>Last Updated:</strong> <span class="tabular-nums">{{ application.updated_at.strftime('%d %b %Y, %I:%M %p') }}</span></li>
+        <li>
+          <strong>Listing Page:</strong>
+          {% if application.job_id %}
+            <a href="{{ url_for('main.job_detail', job_id=application.job_id) }}">View Job Details</a>
+          {% else %}
+            <a href="{{ url_for('main.internship_detail', internship_id=application.internship_id) }}">View Internship Details</a>
+          {% endif %}
+        </li>
+        <li>
+          <strong>Submitted Resume:</strong>
+          <a href="{{ url_for('student.download_application_resume', app_id=application.id) }}" target="_blank">View Submitted PDF Resume</a>
+        </li>
+        <li>
+          <strong>Cover Letter:</strong>
+          <div class="prose-lines" style="margin-top:0.35rem;">{{ application.cover_letter or 'No cover letter submitted.' }}</div>
+        </li>
+        {% if application.recruiter_notes %}
+          <li>
+            <strong>Recruiter Feedback / Notes:</strong>
+            <div class="prose-lines" style="margin-top:0.35rem;">{{ application.recruiter_notes }}</div>
+          </li>
+        {% endif %}
+      </ul>
+
+      {% if application.can_withdraw %}
+        <form action="{{ url_for('student.withdraw_application', app_id=application.id) }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button
+            type="submit"
+            class="btn btn-danger btn-sm"
+            data-confirm="Are you sure you want to withdraw this application?"
+          >
+            Withdraw Application
+          </button>
+        </form>
+      {% else %}
+        <p class="form-hint" style="margin:0;">
+          Applications in "{{ application.application_status }}" status cannot be withdrawn.
+        </p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

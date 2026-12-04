@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Recruiter Registration — BuildCareer{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="auth-wrap-wide card">
+    <h1 style="font-size:1.5rem; margin-bottom:0.35rem;">Recruiter Registration</h1>
+    <p style="color:var(--text-muted); font-size:0.9375rem; margin-bottom:1.5rem;">
+      Register your recruiter account and company profile to publish jobs and internships.
+    </p>
+
+    <form action="{{ url_for('auth.register_recruiter') }}" method="post" data-loading-submit>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="full_name" class="form-label">Your Full Name *</label>
+          <input type="text" id="full_name" name="full_name" class="form-control" required value="{{ form_data.get('full_name', '') }}">
+        </div>
+        <div class="form-group">
+          <label for="email" class="form-label">Work Email Address *</label>
+          <input type="email" id="email" name="email" class="form-control" required value="{{ form_data.get('email', '') }}">
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="phone" class="form-label">Phone Number</label>
+          <input type="text" id="phone" name="phone" class="form-control" value="{{ form_data.get('phone', '') }}">
+        </div>
+        <div class="form-group">
+          <label for="designation" class="form-label">Your Designation</label>
+          <input type="text" id="designation" name="designation" class="form-control" placeholder="e.g., HR Manager, Tech Recruiter" value="{{ form_data.get('designation', '') }}">
+        </div>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border-subtle); margin:1rem 0 1.25rem;">
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="company_name" class="form-label">Company Name *</label>
+          <input type="text" id="company_name" name="company_name" class="form-control" required value="{{ form_data.get('company_name', '') }}">
+        </div>
+        <div class="form-group">
+          <label for="company_location" class="form-label">Company Location</label>
+          <input type="text" id="company_location" name="company_location" class="form-control" placeholder="e.g., Bengaluru, India" value="{{ form_data.get('company_location', '') }}">
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="company_website" class="form-label">Company Website</label>
+          <input type="url" id="company_website" name="company_website" class="form-control" placeholder="https://company.com" value="{{ form_data.get('company_website', '') }}">
+        </div>
+        <div class="form-group">
+          <label for="contact_email" class="form-label">Company Contact Email</label>
+          <input type="email" id="contact_email" name="contact_email" class="form-control" placeholder="careers@company.com" value="{{ form_data.get('contact_email', '') }}">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="company_description" class="form-label">Company Description</label>
+        <textarea id="company_description" name="company_description" class="form-textarea" placeholder="Briefly describe your company, team, and work culture.">{{ form_data.get('company_description', '') }}</textarea>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="password" class="form-label">Password *</label>
+          <input type="password" id="password" name="password" class="form-control" required minlength="8">
+          <span class="form-hint">Minimum 8 characters.</span>
+        </div>
+        <div class="form-group">
+          <label for="confirm_password" class="form-label">Confirm Password *</label>
+          <input type="password" id="confirm_password" name="confirm_password" class="form-control" required minlength="8">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;" data-loading-text="Registering...">Create Recruiter Account</button>
+    </form>
+
+    <div style="margin-top:1.25rem; font-size:0.875rem; color:var(--text-muted);">
+      Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a>
+      <span class="meta-sep">·</span>
+      Looking for opportunities? <a href="{{ url_for('auth.register_student') }}">Register as Student</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
